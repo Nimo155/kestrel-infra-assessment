@@ -5,6 +5,7 @@ namespace: kestrel-prod
 
 resources:
   - ../../base
+  - externalsecret.yaml
 
 patches:
   # Production hostname.

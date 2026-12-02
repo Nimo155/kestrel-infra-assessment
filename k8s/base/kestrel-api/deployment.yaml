@@ -27,6 +27,13 @@ spec:
           command: ["./podinfo"]
           args:
             - --cache-server=tcp://redis:6379
+          env:
+            # Delivered by External Secrets from Vault (per-environment value).
+            - name: KESTREL_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kestrel-api-secrets
+                  key: KESTREL_API_KEY
           ports:
             - name: http
               containerPort: 9898
