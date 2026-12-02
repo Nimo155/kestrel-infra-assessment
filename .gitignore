@@ -1,0 +1,21 @@
+# Terraform / OpenTofu
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Secrets and local config
+*.env
+vault-token
+kubeconfig
+*.kubeconfig
+
+# Local reference docs
+*.pdf
+
+# Editor and tooling
+.claude/
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
