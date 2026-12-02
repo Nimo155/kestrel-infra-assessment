@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: kestrel-web
+  labels:
+    app: kestrel-web
+spec:
+  ingressClassName: nginx
+  rules:
+    # Host is a base placeholder; each overlay patches it to its own hostname
+    # (web-staging.localtest.me / web-prod.localtest.me).
+    - host: web.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: kestrel-web
+                port:
+                  number: 80

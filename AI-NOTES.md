@@ -1,9 +1,9 @@
 # AI Notes
 
 ## Tools used
-- Claude (claude.ai) — architecture guidance, writing and reviewing config files
-- Cursor — code editing
-- ChatGPT — cross-checking concepts
+- Claude (claude.ai): architecture guidance, writing and reviewing config files
+- Cursor: code editing
+- ChatGPT: cross-checking concepts
 - Used multiple models (Claude Opus, Sonnet, GPT-4o) to cross-check results and verify suggestions before accepting them
 
 ## Suggestions I corrected or rejected
@@ -16,3 +16,6 @@ The suggested OpenTofu provider versions (kubernetes ~> 2.30, helm ~> 2.17) were
 
 ### 3. Deprecated resource name caught by validate
 `tofu validate` on kubernetes provider v3 flagged `kubernetes_namespace` as deprecated in favour of `kubernetes_namespace_v1`. The config was valid, but I switched to the versioned resource name so the project validates with no warnings. Found by running `tofu validate`, not assumed.
+
+### 4. Verified podinfo flags against the binary
+The brief warned not to trust an AI for podinfo's flags. Instead of assuming, I ran the actual pinned image (`docker run --entrypoint /home/app/podinfo ghcr.io/stefanprodan/podinfo:6.7.1 --help`) and confirmed them from source: `--cache-server` takes a Redis address as `tcp://<host>:<port>`, `--backend-url` is the backend service URL, and the HTTP port defaults to 9898. Verified, not guessed.
