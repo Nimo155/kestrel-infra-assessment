@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kestrel-prod
+
+resources:
+  - ../../base
+
+patches:
+  # Production hostname.
+  - target:
+      kind: Ingress
+      name: kestrel-web
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: web-prod.localtest.me
+
+  # kestrel-api: 2 replicas, zero-downtime rollout, larger limits.
+  - path: patch-api-prod.yaml
+
+  # kestrel-web: larger limits.
+  - path: patch-web-prod.yaml
