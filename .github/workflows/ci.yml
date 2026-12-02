@@ -1,0 +1,56 @@
+name: ci
+
+# Runs on every pull request. No cluster is needed: everything here is static
+# validation of the code and manifests.
+on:
+  pull_request:
+
+# Least privilege: the checks only need to read the repo.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup OpenTofu
+        uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: "1.13.11"
+
+      - name: Install kustomize, kubeconform, trivy (pinned)
+        run: |
+          set -euxo pipefail
+          curl -sSfL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.8.3/kustomize_v5.8.3_linux_amd64.tar.gz" | sudo tar -xz -C /usr/local/bin kustomize
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/v0.8.0/kubeconform-linux-amd64.tar.gz" | sudo tar -xz -C /usr/local/bin kubeconform
+          curl -sSfL "https://raw.githubusercontent.com/aquasecurity/trivy/v0.76.2/contrib/install.sh" | sudo sh -s -- -b /usr/local/bin v0.76.2
+
+      - name: OpenTofu format check
+        run: tofu fmt -check -recursive
+
+      - name: OpenTofu validate
+        working-directory: infra
+        run: |
+          tofu init -backend=false -input=false
+          tofu validate
+
+      - name: Render Kustomize overlays
+        run: |
+          mkdir -p rendered
+          kustomize build k8s/overlays/staging > rendered/staging.yaml
+          kustomize build k8s/overlays/prod > rendered/prod.yaml
+
+      # kubeconform validates the rendered manifests against the Kubernetes schemas.
+      # CRDs (ExternalSecret) have no built-in schema, so they are skipped.
+      - name: Validate manifests (kubeconform)
+        run: kubeconform -strict -summary -ignore-missing-schemas rendered/staging.yaml rendered/prod.yaml
+
+      # Scan the RENDERED manifests (not the raw patch files, which would false-positive
+      # on the overlay fragments). Fails the build only on HIGH/CRITICAL.
+      - name: Security scan (trivy config)
+        run: |
+          trivy config rendered --severity HIGH,CRITICAL --exit-code 1
+          trivy config infra --severity HIGH,CRITICAL --exit-code 1
