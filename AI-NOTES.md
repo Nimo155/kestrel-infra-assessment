@@ -10,3 +10,9 @@
 
 ### 1. Helm chart versions (verified against the repo)
 When pinning the Helm chart versions, I didn't take the suggested numbers at face value, since they can be out of date or wrong. I added the official Helm repos and ran `helm search repo <chart> --versions` to see what was actually published, then pinned to the confirmed latest stable releases: ingress-nginx `4.15.1`, hashicorp/vault `0.35.0`, external-secrets `2.15.0`. I checked the live repo index instead of trusting the suggested numbers.
+
+### 2. Provider versions were a major version out of date
+The suggested OpenTofu provider versions (kubernetes ~> 2.30, helm ~> 2.17) were a whole major version behind. I checked the OpenTofu registry and the current stable releases are kubernetes 3.6.0 and helm 3.3.0. v3 of the helm provider also changed the HCL syntax (the `kubernetes` block became an attribute, and `set` became a list), so I wrote the config to match v3 and confirmed it with `tofu validate`.
+
+### 3. Deprecated resource name caught by validate
+`tofu validate` on kubernetes provider v3 flagged `kubernetes_namespace` as deprecated in favour of `kubernetes_namespace_v1`. The config was valid, but I switched to the versioned resource name so the project validates with no warnings. Found by running `tofu validate`, not assumed.
