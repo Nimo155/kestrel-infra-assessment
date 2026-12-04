@@ -52,5 +52,12 @@ check_env() {
 check_env staging web-staging.localtest.me 18081
 check_env prod    web-prod.localtest.me    18082
 
+# Staging and prod must hold different API keys.
+s=$(kubectl -n kestrel-staging exec deploy/kestrel-api -- printenv KESTREL_API_KEY)
+p=$(kubectl -n kestrel-prod exec deploy/kestrel-api -- printenv KESTREL_API_KEY)
+[ "$s" != "$p" ] || fail "staging and prod have the same KESTREL_API_KEY"
+echo "== cross-env =="
+echo "  staging and prod keys differ: ok"
+
 echo ""
 echo "All smoke tests passed."

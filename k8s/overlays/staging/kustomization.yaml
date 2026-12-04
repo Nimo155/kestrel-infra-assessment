@@ -7,7 +7,6 @@ namespace: kestrel-staging
 
 resources:
   - ../../base
-  - externalsecret.yaml
 
 patches:
   - target:

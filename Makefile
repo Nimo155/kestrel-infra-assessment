@@ -38,6 +38,7 @@ deploy: secrets
 test:
 	@./scripts/smoke-test.sh
 
-# Delete the cluster and everything in it.
+# Delete the cluster and the local OpenTofu state it created.
 down:
 	@kind delete cluster --name $(CLUSTER_NAME)
+	@rm -rf infra/terraform.tfstate infra/terraform.tfstate.backup infra/.terraform

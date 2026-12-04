@@ -53,3 +53,4 @@ First two things I would change before production:
 2. Vault dev mode and a static root token. Move to a real Vault with Kubernetes auth and least-privilege policies before any non-local use (see section 4).
 3. No NetworkPolicies. Pods can reach anything; add a default-deny plus explicit allows, and enforce Pod Security "restricted" on the app namespaces, to limit blast radius.
 4. Polish: images are pinned by tag rather than digest, there is no PodDisruptionBudget for the prod api, and the standard `app.kubernetes.io` labels are not set. These help reproducibility, availability and convention but are not urgent for a local build.
+5. Ingress controller: I chose ingress-nginx for its maturity and its well-documented kind setup, but the ecosystem is moving towards the Gateway API, so for production I would evaluate migrating to it.

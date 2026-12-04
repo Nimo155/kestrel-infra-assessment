@@ -5,7 +5,6 @@ namespace: kestrel-prod
 
 resources:
   - ../../base
-  - externalsecret.yaml
 
 patches:
   # Production hostname.
@@ -16,6 +15,15 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: web-prod.localtest.me
+
+  # kestrel-api secret: read prod's Vault path instead of the base (staging) one.
+  - target:
+      kind: ExternalSecret
+      name: kestrel-api-secrets
+    patch: |-
+      - op: replace
+        path: /spec/data/0/remoteRef/key
+        value: kestrel/prod/api
 
   # kestrel-api: 2 replicas, zero-downtime rollout, larger limits.
   - path: patch-api-prod.yaml

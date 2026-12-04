@@ -22,3 +22,22 @@ The brief warned not to trust an AI for podinfo's flags. Instead of assuming, I 
 
 ### 5. Trivy false positive on Kustomize patch fragments
 `trivy config` over the raw files reported a HIGH "default security context" (KSV-0118) on the prod Deployment. That was wrong: trivy was scanning the Kustomize patch fragments on their own, and a fragment does not repeat the base's security context. I confirmed by scanning the rendered output (`kustomize build`), which shows 0 HIGH/CRITICAL, and set CI to scan the rendered manifests instead of the raw files.
+
+## Stage 2 - PR review
+
+### 6. "maxSurge: 0 + maxUnavailable: 0 hangs" was wrong
+My first draft of the review said this combination made the rollout "hang". I doubted it and ran `kubectl apply --dry-run=server`, which showed the API server rejects it outright ("may not be 0 when maxSurge is 0"). I corrected the finding to a Blocker, because prod would never deploy.
+
+### 7. A suggested provider pin would have broken the code
+A suggested fix was to pin the helm provider to `~> 3.3`. I checked with a throwaway `tofu validate` and found the PR's `set { }` block syntax fails on v3 ("Unsupported block type"); v3 needs `set = [...]`. I corrected the fix to match the repo's actual provider version.
+
+### 8. Did not follow the AI review bot blindly
+Two of the bot's four comments were wrong (removing `automountServiceAccountToken: false`, and claiming the NetworkPolicy blocks the database). I disagreed with reasons rather than applying them.
+
+## Stage 3 - incident and decision
+
+### 9. Pod age was evidence, not a red herring
+A draft listed the 19h pod age as a red herring. I corrected it: the api pods being 19h old, while web and redis are 6d old, is actually evidence that Friday's deploy caused the incident.
+
+### 10. "Disable AOF" would have logged users out
+A draft suggested disabling Redis persistence as the fix. The logs show `key=session:...`, so Redis holds user sessions; disabling persistence would drop them on restart. I changed the follow-up to fixing the disk or tuning AOF.
